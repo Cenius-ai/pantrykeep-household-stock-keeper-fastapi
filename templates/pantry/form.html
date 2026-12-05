@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}Add product{% endif %} · Pantrykeep Household Stock Keeper{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__main">
+    <p class="chip">Pantry</p>
+    <h1>{% if product %}Edit {{ product.name }}{% else %}Add a product{% endif %}</h1>
+    <p class="page-head__lede">
+      {% if product %}
+      Update the stock, the minimum level or the best-before date.
+      {% else %}
+      Name, category and unit are required; the best-before date is optional.
+      {% endif %}
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn-ghost" href="/pantry">Back to pantry</a>
+  </div>
+</header>
+
+<div class="form-card">
+  <form method="post"
+        action="{% if product %}/pantry/{{ product.id }}/edit{% else %}/pantry{% endif %}"
+        class="form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field-grid">
+      <div class="field field--wide{% if errors.name %} field--invalid{% endif %}">
+        <label for="name">Product name</label>
+        <input class="input" id="name" name="name" type="text" value="{{ form.name }}"
+               placeholder="Whole Milk" autocomplete="off"
+               {% if errors.name %}aria-invalid="true" aria-describedby="name-error"{% endif %} required>
+        {% if errors.name %}<p class="field__error" id="name-error">{{ errors.name }}</p>{% endif %}
+      </div>
+
+      <div class="field{% if errors.category %} field--invalid{% endif %}">
+        <label for="category">Category</label>
+        <input class="input" id="category" name="category" type="text" value="{{ form.category }}"
+               placeholder="Dairy" autocomplete="off"
+               {% if errors.category %}aria-invalid="true" aria-describedby="category-error"{% endif %} required>
+        {% if errors.category %}
+        <p class="field__error" id="category-error">{{ errors.category }}</p>
+        {% else %}
+        <p class="field__hint">Free text, for example Dairy or Tins &amp; jars.</p>
+        {% endif %}
+      </div>
+
+      <div class="field{% if errors.unit %} field--invalid{% endif %}">
+        <label for="unit">Unit</label>
+        <input class="input" id="unit" name="unit" type="text" value="{{ form.unit }}"
+               placeholder="L" list="unit-suggestions" autocomplete="off"
+               {% if errors.unit %}aria-invalid="true" aria-describedby="unit-error"{% endif %} required>
+        <datalist id="unit-suggestions">
+          {% for suggestion in unit_suggestions %}
+          <option value="{{ suggestion }}"></option>
+          {% endfor %}
+        </datalist>
+        {% if errors.unit %}
+        <p class="field__error" id="unit-error">{{ errors.unit }}</p>
+        {% else %}
+        <p class="field__hint">pcs, g, kg, ml, L, tin, bag…</p>
+        {% endif %}
+      </div>
+
+      <div class="field{% if errors.quantity_on_hand %} field--invalid{% endif %}">
+        <label for="quantity_on_hand">Quantity on hand</label>
+        <input class="input" id="quantity_on_hand" name="quantity_on_hand" type="number"
+               inputmode="numeric" min="0" step="1" value="{{ form.quantity_on_hand }}"
+               placeholder="2"
+               {% if errors.quantity_on_hand %}aria-invalid="true" aria-describedby="quantity_on_hand-error"{% endif %} required>
+        {% if errors.quantity_on_hand %}
+        <p class="field__error" id="quantity_on_hand-error">{{ errors.quantity_on_hand }}</p>
+        {% else %}
+        <p class="field__hint">Whole numbers, 0 or more.</p>
+        {% endif %}
+      </div>
+
+      <div class="field{% if errors.minimum_stock %} field--invalid{% endif %}">
+        <label for="minimum_stock">Minimum stock</label>
+        <input class="input" id="minimum_stock" name="minimum_stock" type="number"
+               inputmode="numeric" min="0" step="1" value="{{ form.minimum_stock }}"
+               placeholder="2"
+               {% if errors.minimum_stock %}aria-invalid="true" aria-describedby="minimum_stock-error"{% endif %} required>
+        {% if errors.minimum_stock %}
+        <p class="field__error" id="minimum_stock-error">{{ errors.minimum_stock }}</p>
+        {% else %}
+        <p class="field__hint">Below this level the product lands on the shopping list.</p>
+        {% endif %}
+      </div>
+
+      <div class="field field--wide{% if errors.best_before_date %} field--invalid{% endif %}">
+        <label for="best_before_date">Best before (optional)</label>
+        <input class="input" id="best_before_date" name="best_before_date" type="date"
+               value="{{ form.best_before_date }}"
+               {% if errors.best_before_date %}aria-invalid="true" aria-describedby="best_before_date-error"{% endif %}>
+        {% if errors.best_before_date %}
+        <p class="field__error" id="best_before_date-error">{{ errors.best_before_date }}</p>
+        {% else %}
+        <p class="field__hint">Leave blank for long-life items that never show an expiry badge.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form__actions">
+      <button type="submit" class="btn btn-primary" data-busy-label="Saving…">
+        {% if product %}Save changes{% else %}Add product{% endif %}
+      </button>
+      <a class="btn btn-ghost" href="/pantry">Cancel</a>
+    </div>
+  </form>
+
+  {% if product %}
+  <form method="post" action="/pantry/{{ product.id }}/delete" class="danger-zone"
+        data-confirm="Delete {{ product.name }} from the pantry? This cannot be undone.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div>
+      <h2>Delete this product</h2>
+      <p>Removes it from the pantry and the shopping list. Past actions are not recoverable.</p>
+    </div>
+    <button type="submit" class="btn btn-danger" data-busy-label="Deleting…">Delete product</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

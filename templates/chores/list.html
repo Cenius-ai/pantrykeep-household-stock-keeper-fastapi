@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Chores · Pantrykeep Household Stock Keeper{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__main">
+    <p class="chip">Chores</p>
+    <h1>Household chores</h1>
+    <p class="page-head__lede">{{ chores|length }} chore{% if chores|length != 1 %}s{% endif %} on the rota, ordered by the next due date.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn-primary" href="/chores/new">Add chore</a>
+  </div>
+</header>
+
+{% if chores %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Chore</th>
+        <th scope="col" class="num">Every</th>
+        <th scope="col">Next due</th>
+        <th scope="col">Status</th>
+        <th scope="col">Last completed</th>
+        <th scope="col" class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for chore in chores %}
+      {% set status = chore_status(chore.next_due_date, today) %}
+      <tr>
+        <td data-label="Chore">
+          <a class="product-name" href="/chores/{{ chore.id }}/edit">{{ chore.title }}</a>
+          <span class="product-meta">Repeats every {{ chore.frequency_days }} day{% if chore.frequency_days != 1 %}s{% endif %}</span>
+        </td>
+        <td data-label="Every" class="num">{{ chore.frequency_days }} day{% if chore.frequency_days != 1 %}s{% endif %}</td>
+        <td data-label="Next due">{{ human_date(chore.next_due_date) }}</td>
+        <td data-label="Status"><span class="badge badge--{{ status }}">{{ chore_status_label(status) }}</span></td>
+        <td data-label="Last completed">{{ human_datetime(chore.last_completed_at) }}</td>
+        <td data-label="Actions" class="col-actions">
+          <form class="inline-form" method="post" action="/chores/{{ chore.id }}/complete">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-sm btn-primary" data-busy-label="Completing…">Complete</button>
+          </form>
+          <a class="btn btn-sm btn-ghost" href="/chores/{{ chore.id }}/edit">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="table-note">Completing a chore advances its next due date to today plus its frequency.</p>
+{% else %}
+<section class="empty-panel" aria-labelledby="chores-empty">
+  <p class="chip">Nothing scheduled</p>
+  <h2 id="chores-empty">No chores yet</h2>
+  <p>Add a chore with a frequency in days — Pantrykeep sets the first due date and moves it forward each time you complete it.</p>
+  <div class="empty-panel__actions">
+    <a class="btn btn-primary" href="/chores/new">Add your first chore</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

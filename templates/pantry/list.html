@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Pantry · Pantrykeep Household Stock Keeper{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__main">
+    <p class="chip">Pantry</p>
+    <h1>Pantry stock</h1>
+    <p class="page-head__lede">
+      {{ products|length }} product{% if products|length != 1 %}s{% endif %} tracked ·
+      {{ below_minimum_count }} below minimum stock
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn-primary" href="/pantry/new">Add product</a>
+    <a class="btn btn-ghost" href="/shopping-list">Shopping list</a>
+  </div>
+</header>
+
+{% if products %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Product</th>
+        <th scope="col" class="num">On hand</th>
+        <th scope="col" class="num">Minimum</th>
+        <th scope="col">Best before</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      {% set urgency = expiry_status(product.best_before_date, today) %}
+      {% set restock = requires_restock(product.quantity_on_hand, product.minimum_stock) %}
+      <tr>
+        <td data-label="Product">
+          <a class="product-name" href="/pantry/{{ product.id }}/edit">{{ product.name }}</a>
+          <span class="product-meta">{{ product.category }} · measured in {{ product.unit }}</span>
+        </td>
+        <td data-label="On hand" class="num">{{ quantity(product.quantity_on_hand, product.unit) }}</td>
+        <td data-label="Minimum" class="num">{{ quantity(product.minimum_stock, product.unit) }}</td>
+        <td data-label="Best before">{{ human_date(product.best_before_date) }}</td>
+        <td data-label="Status">
+          <span class="badge-stack">
+            {% if urgency %}<span class="badge badge--{{ urgency }}">{{ expiry_label(urgency) }}</span>{% endif %}
+            {% if restock %}<span class="badge badge--low">Below minimum</span>{% endif %}
+            {% if product.opened %}<span class="badge badge--neutral">Opened</span>{% endif %}
+            {% if not urgency and not restock and not product.opened %}
+            <span class="badge badge--ok">In stock</span>
+            {% endif %}
+          </span>
+        </td>
+        <td data-label="Actions" class="col-actions">
+          <form class="inline-form" method="post" action="/pantry/{{ product.id }}/consume">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="sr-only" for="amount-{{ product.id }}">Units of {{ product.name }} to consume</label>
+            <input class="input input--amount" id="amount-{{ product.id }}" name="amount"
+                   type="number" min="1" step="1" value="1" inputmode="numeric"
+                   {% if product.quantity_on_hand == 0 %}disabled{% endif %}>
+            <button type="submit" class="btn btn-sm btn-primary"
+                    {% if product.quantity_on_hand == 0 %}disabled{% endif %}
+                    data-busy-label="Consuming…">Consume</button>
+          </form>
+          <form class="inline-form" method="post" action="/pantry/{{ product.id }}/open">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-sm btn-ghost"
+                    {% if product.opened or product.quantity_on_hand == 0 %}disabled{% endif %}
+                    data-busy-label="Opening…">
+              {% if product.opened %}Opened{% else %}Open{% endif %}
+            </button>
+          </form>
+          <a class="btn btn-sm btn-ghost" href="/pantry/{{ product.id }}/edit">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="table-note">Consume subtracts from the quantity on hand. Opening flags the item without changing the count.</p>
+{% else %}
+<section class="empty-panel" aria-labelledby="pantry-empty">
+  <p class="chip">Nothing tracked yet</p>
+  <h2 id="pantry-empty">Your pantry is empty</h2>
+  <p>Add the first product with its quantity, unit and an optional best-before date.</p>
+  <div class="empty-panel__actions">
+    <a class="btn btn-primary" href="/pantry/new">Add product</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

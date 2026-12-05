@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Create your household · Pantrykeep Household Stock Keeper{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+  <div class="auth-card__head">
+    <p class="chip">Pantrykeep</p>
+    <h1>Create your household</h1>
+    <p class="auth-card__product">Pantrykeep Household Stock Keeper</p>
+    <p class="auth-card__lede">One account keeps the pantry, the shopping list and the chore rota together.</p>
+  </div>
+
+  <form method="post" action="/register" class="form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field{% if errors.display_name %} field--invalid{% endif %}">
+      <label for="display_name">Display name</label>
+      <input class="input" id="display_name" name="display_name" type="text"
+             autocomplete="organization" value="{{ form.display_name }}"
+             placeholder="The Fennimore household"
+             {% if errors.display_name %}aria-invalid="true" aria-describedby="display_name-error"{% endif %} required>
+      {% if errors.display_name %}
+      <p class="field__error" id="display_name-error">{{ errors.display_name }}</p>
+      {% else %}
+      <p class="field__hint">Shown on the dashboard. Required, 2 characters or more.</p>
+      {% endif %}
+    </div>
+
+    <div class="field{% if errors.email %} field--invalid{% endif %}">
+      <label for="email">Email address</label>
+      <input class="input" id="email" name="email" type="email" autocomplete="username"
+             value="{{ form.email }}" placeholder="you@example.com"
+             {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %} required>
+      {% if errors.email %}
+      <p class="field__error" id="email-error">{{ errors.email }}</p>
+      {% else %}
+      <p class="field__hint">Used to sign in. One account per email address.</p>
+      {% endif %}
+    </div>
+
+    <div class="field{% if errors.password %} field--invalid{% endif %}">
+      <label for="password">Password</label>
+      <div class="input-group">
+        <input class="input" id="password" name="password" type="password"
+               autocomplete="new-password" placeholder="At least 8 characters"
+               {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %} required>
+        <button type="button" class="btn btn-ghost btn-sm input-group__button"
+                data-toggle-password="password" aria-label="Show password">Show</button>
+      </div>
+      {% if errors.password %}
+      <p class="field__error" id="password-error">{{ errors.password }}</p>
+      {% else %}
+      <p class="field__hint">At least 8 characters. Stored as a salted PBKDF2 hash.</p>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" data-busy-label="Creating…">Create account</button>
+  </form>
+
+  <p class="auth-card__foot">Already have an account? <a href="/login">Sign in</a></p>
+</div>
+{% endblock %}

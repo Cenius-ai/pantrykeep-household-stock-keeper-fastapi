@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Shopping list · Pantrykeep Household Stock Keeper{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__main">
+    <p class="chip">Shopping list</p>
+    <h1>What to buy</h1>
+    <p class="page-head__lede">
+      Generated from your minimum stock levels —
+      {{ rows|length }} item{% if rows|length != 1 %}s{% endif %} to top up,
+      {{ total_units }} unit{% if total_units != 1 %}s{% endif %} in total.
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn-ghost" href="/pantry">Back to pantry</a>
+  </div>
+</header>
+
+{% if rows %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Product</th>
+        <th scope="col" class="num">On hand</th>
+        <th scope="col" class="num">Minimum</th>
+        <th scope="col" class="num">Suggested</th>
+        <th scope="col">Best before</th>
+        <th scope="col" class="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      {% set product = row.product %}
+      <tr>
+        <td data-label="Product">
+          <a class="product-name" href="/pantry/{{ product.id }}/edit">{{ product.name }}</a>
+          <span class="product-meta">{{ product.category }}</span>
+        </td>
+        <td data-label="On hand" class="num">{{ quantity(product.quantity_on_hand, product.unit) }}</td>
+        <td data-label="Minimum" class="num">{{ quantity(product.minimum_stock, product.unit) }}</td>
+        <td data-label="Suggested" class="num num--strong">
+          {{ quantity(row.suggested, product.unit) }}
+        </td>
+        <td data-label="Best before">
+          {{ human_date(product.best_before_date) }}
+          {% if row.urgency %}
+          <span class="badge badge--{{ row.urgency }}">{{ expiry_label(row.urgency) }}</span>
+          {% endif %}
+        </td>
+        <td data-label="Actions" class="col-actions">
+          <a class="btn btn-sm btn-ghost" href="/pantry/{{ product.id }}/edit">Restock</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="table-note">Suggested amount refills each product exactly to its minimum stock level.</p>
+{% else %}
+<section class="empty-panel" aria-labelledby="shopping-empty">
+  <p class="chip">All stocked</p>
+  <h2 id="shopping-empty">Nothing to buy</h2>
+  <p>Every tracked product is at or above its minimum stock level. Set a minimum on a product to have it appear here when it runs low.</p>
+  <div class="empty-panel__actions">
+    <a class="btn btn-primary" href="/pantry">Review minimum stock levels</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

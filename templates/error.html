@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Pantrykeep Household Stock Keeper{% endblock %}
+{% block content %}
+<section class="empty-panel" aria-labelledby="error-heading">
+  <p class="chip">Error {{ code }}</p>
+  <h1 id="error-heading">{{ title }}</h1>
+  <p>{{ message }}</p>
+  <div class="empty-panel__actions">
+    <a class="btn btn-primary" href="{{ back_link.href }}">{{ back_link.label }}</a>
+  </div>
+</section>
+{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+  <div class="auth-card__head">
+    <p class="chip">Error {{ code }}</p>
+    <h1>{{ title }}</h1>
+    <p class="auth-card__lede">{{ message }}</p>
+  </div>
+  <p class="auth-card__foot"><a href="/login">Back to sign in</a></p>
+</div>
+{% endblock %}

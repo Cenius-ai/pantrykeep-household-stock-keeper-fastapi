@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Pantrykeep Household Stock Keeper{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__main">
+    <p class="chip">Household overview</p>
+    <h1>{{ current_user.display_name }}</h1>
+    <p class="page-head__lede">{{ today.strftime('%A %d %B %Y') }} · what is in stock, what to buy, what needs doing.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn-primary" href="/pantry/new">Add product</a>
+    <a class="btn btn-ghost" href="/chores/new">Add chore</a>
+  </div>
+</header>
+
+{% if summary.product_count == 0 and summary.chore_count == 0 %}
+<section class="empty-panel" aria-labelledby="empty-heading">
+  <p class="chip">Getting started</p>
+  <h2 id="empty-heading">Your pantry is empty</h2>
+  <p>Add the first product to start tracking quantities and best-before dates, then set up a chore that repeats.</p>
+  <div class="empty-panel__actions">
+    <a class="btn btn-primary" href="/pantry/new">Add your first product</a>
+    <a class="btn btn-ghost" href="/chores/new">Add your first chore</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="tiles" aria-label="Household at a glance">
+  <a class="tile" href="/pantry">
+    <span class="tile__label">Products</span>
+    <span class="tile__value">{{ summary.product_count }}</span>
+    <span class="tile__meta">{{ summary.opened_count }} opened</span>
+  </a>
+  <a class="tile{% if summary.below_minimum_count %} tile--warn{% endif %}" href="/shopping-list">
+    <span class="tile__label">Below minimum</span>
+    <span class="tile__value">{{ summary.below_minimum_count }}</span>
+    <span class="tile__meta">on the shopping list</span>
+  </a>
+  <a class="tile{% if summary.expired_count %} tile--danger{% endif %}" href="/pantry">
+    <span class="tile__label">Expired</span>
+    <span class="tile__value">{{ summary.expired_count }}</span>
+    <span class="tile__meta">past best before</span>
+  </a>
+  <a class="tile{% if summary.expiring_count %} tile--warn{% endif %}" href="/pantry">
+    <span class="tile__label">Expiring</span>
+    <span class="tile__value">{{ summary.expiring_count }}</span>
+    <span class="tile__meta">within {{ expiring_window_days }} days</span>
+  </a>
+  <a class="tile{% if summary.chores_due_count %} tile--accent{% endif %}" href="/chores">
+    <span class="tile__label">Chores due</span>
+    <span class="tile__value">{{ summary.chores_due_count }}</span>
+    <span class="tile__meta">{{ summary.chores_overdue_count }} overdue</span>
+  </a>
+</section>
+
+<div class="panels">
+  <section class="panel" aria-labelledby="expiring-heading">
+    <header class="panel__head">
+      <div>
+        <p class="chip">Use first</p>
+        <h2 id="expiring-heading">Next to expire</h2>
+      </div>
+      <a class="panel__link" href="/pantry">All products</a>
+    </header>
+    {% if summary.next_expiring %}
+    <ul class="stack-list">
+      {% for product in summary.next_expiring %}
+      {% set urgency = expiry_status(product.best_before_date, today) %}
+      <li class="stack-list__row">
+        <div class="stack-list__main">
+          <a class="stack-list__title" href="/pantry/{{ product.id }}/edit">{{ product.name }}</a>
+          <span class="stack-list__meta">{{ quantity(product.quantity_on_hand, product.unit) }} · {{ product.category }}</span>
+        </div>
+        <div class="stack-list__side">
+          {% if urgency %}<span class="badge badge--{{ urgency }}">{{ expiry_label(urgency) }}</span>{% endif %}
+          <span class="stack-list__date">{{ human_date(product.best_before_date) }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="panel__empty">No dated products yet. <a href="/pantry/new">Add one with a best-before date</a> to see it here.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="chores-heading">
+    <header class="panel__head">
+      <div>
+        <p class="chip">Rota</p>
+        <h2 id="chores-heading">Chores next up</h2>
+      </div>
+      <a class="panel__link" href="/chores">All chores</a>
+    </header>
+    {% if summary.next_chores %}
+    <ul class="stack-list">
+      {% for chore in summary.next_chores %}
+      {% set status = chore_status(chore.next_due_date, today) %}
+      <li class="stack-list__row">
+        <div class="stack-list__main">
+          <a class="stack-list__title" href="/chores/{{ chore.id }}/edit">{{ chore.title }}</a>
+          <span class="stack-list__meta">every {{ chore.frequency_days }} days</span>
+        </div>
+        <div class="stack-list__side">
+          <span class="badge badge--{{ status }}">{{ chore_status_label(status) }}</span>
+          <span class="stack-list__date">{{ human_date(chore.next_due_date) }}</span>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="panel__empty">No chores yet. <a href="/chores/new">Schedule the first one</a>.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

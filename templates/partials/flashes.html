@@ -1,0 +1,10 @@
+{% if flashes %}
+<div class="flashes" role="status" aria-live="polite">
+  {% for item in flashes %}
+  <p class="flash flash--{{ item.category }}">
+    <span class="flash__dot" aria-hidden="true"></span>
+    <span>{{ item.message }}</span>
+  </p>
+  {% endfor %}
+</div>
+{% endif %}

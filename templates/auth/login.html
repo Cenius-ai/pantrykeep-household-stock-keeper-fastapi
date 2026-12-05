@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Pantrykeep Household Stock Keeper{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+  <div class="auth-card__head">
+    <span class="wordmark__mark wordmark__mark--lg" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path>
+        <path d="M3 9l2-4h14l2 4"></path>
+        <path d="M9.5 13.5h5"></path>
+      </svg>
+    </span>
+    <p class="chip">Pantrykeep</p>
+    <h1>Sign in to your household</h1>
+    <p class="auth-card__product">Pantrykeep Household Stock Keeper</p>
+    <p class="auth-card__lede">Stock levels, best-before dates, the shopping list and chores — in one place.</p>
+  </div>
+
+  {% if errors.form %}
+  <p class="form-alert" role="alert">{{ errors.form }}</p>
+  {% endif %}
+
+  <form method="post" action="/login" class="form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="next" value="{{ next_path }}">
+
+    <div class="field{% if errors.email %} field--invalid{% endif %}">
+      <label for="email">Email address</label>
+      <input class="input" id="email" name="email" type="email" autocomplete="username"
+             value="{{ form.email }}" placeholder="you@example.com"
+             {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %} required>
+      {% if errors.email %}<p class="field__error" id="email-error">{{ errors.email }}</p>{% endif %}
+    </div>
+
+    <div class="field{% if errors.password %} field--invalid{% endif %}">
+      <label for="password">Password</label>
+      <div class="input-group">
+        <input class="input" id="password" name="password" type="password"
+               autocomplete="current-password" placeholder="Your password"
+               {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %} required>
+        <button type="button" class="btn btn-ghost btn-sm input-group__button"
+                data-toggle-password="password" aria-label="Show password">Show</button>
+      </div>
+      {% if errors.password %}<p class="field__error" id="password-error">{{ errors.password }}</p>{% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" data-busy-label="Signing in…">Sign in</button>
+  </form>
+
+  <div class="demo-hint">
+    <p class="demo-hint__label">Demo account</p>
+    <p class="demo-hint__value">cenius@cenius.ai / cenius</p>
+    <p class="demo-hint__note">Seeded with a full pantry, shopping list and chore schedule.</p>
+  </div>
+
+  <p class="auth-card__foot">New here? <a href="/register">Create a household account</a></p>
+</div>
+{% endblock %}

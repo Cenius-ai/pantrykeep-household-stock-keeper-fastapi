@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{% if chore %}Edit {{ chore.title }}{% else %}Add chore{% endif %} · Pantrykeep Household Stock Keeper{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div class="page-head__main">
+    <p class="chip">Chores</p>
+    <h1>{% if chore %}Edit {{ chore.title }}{% else %}Add a chore{% endif %}</h1>
+    <p class="page-head__lede">
+      {% if chore %}
+      Changing the frequency takes effect the next time you complete the chore.
+      {% else %}
+      The next due date is set to today plus the frequency in days.
+      {% endif %}
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn-ghost" href="/chores">Back to chores</a>
+  </div>
+</header>
+
+<div class="form-card">
+  <form method="post"
+        action="{% if chore %}/chores/{{ chore.id }}/edit{% else %}/chores{% endif %}"
+        class="form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="field-grid">
+      <div class="field field--wide{% if errors.title %} field--invalid{% endif %}">
+        <label for="title">Chore title</label>
+        <input class="input" id="title" name="title" type="text" value="{{ form.title }}"
+               placeholder="Water the plants" autocomplete="off"
+               {% if errors.title %}aria-invalid="true" aria-describedby="title-error"{% endif %} required>
+        {% if errors.title %}
+        <p class="field__error" id="title-error">{{ errors.title }}</p>
+        {% else %}
+        <p class="field__hint">Something that repeats and can be ticked off.</p>
+        {% endif %}
+      </div>
+
+      <div class="field{% if errors.frequency_days %} field--invalid{% endif %}">
+        <label for="frequency_days">Every how many days</label>
+        <input class="input" id="frequency_days" name="frequency_days" type="number"
+               inputmode="numeric" min="1" step="1" value="{{ form.frequency_days }}"
+               placeholder="7"
+               {% if errors.frequency_days %}aria-invalid="true" aria-describedby="frequency_days-error"{% endif %} required>
+        {% if errors.frequency_days %}
+        <p class="field__error" id="frequency_days-error">{{ errors.frequency_days }}</p>
+        {% else %}
+        <p class="field__hint">Whole days, 1 or more. "Every 7 days" is a weekly chore.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if chore %}
+    <dl class="form__meta">
+      <div>
+        <dt>Next due</dt>
+        <dd>{{ human_date(chore.next_due_date) }}</dd>
+      </div>
+      <div>
+        <dt>Last completed</dt>
+        <dd>{{ human_datetime(chore.last_completed_at) }}</dd>
+      </div>
+    </dl>
+    {% endif %}
+
+    <div class="form__actions">
+      <button type="submit" class="btn btn-primary" data-busy-label="Saving…">
+        {% if chore %}Save changes{% else %}Add chore{% endif %}
+      </button>
+      <a class="btn btn-ghost" href="/chores">Cancel</a>
+    </div>
+  </form>
+
+  {% if chore %}
+  <form method="post" action="/chores/{{ chore.id }}/delete" class="danger-zone"
+        data-confirm="Delete the chore &quot;{{ chore.title }}&quot;? This cannot be undone.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div>
+      <h2>Delete this chore</h2>
+      <p>Removes it from the rota. The household will stop being reminded about it.</p>
+    </div>
+    <button type="submit" class="btn btn-danger" data-busy-label="Deleting…">Delete chore</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
