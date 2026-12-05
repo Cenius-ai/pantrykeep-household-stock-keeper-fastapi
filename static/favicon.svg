@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Pantrykeep">
+  <rect width="32" height="32" rx="7" fill="#13231f"/>
+  <path d="M7 13h18v9.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 7 22.5z" fill="none" stroke="#3fbf86" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M6 13l2.2-4.4h15.6L26 13" fill="none" stroke="#3fbf86" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M13 17.5h6" stroke="#3fbf86" stroke-width="2" stroke-linecap="round"/>
+</svg>
