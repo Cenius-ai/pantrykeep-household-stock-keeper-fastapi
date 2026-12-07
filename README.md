@@ -25,7 +25,7 @@ _Local clone? See [Quick start](#quick-start) below. cenius.ai is the zero-setup
 
 ## Architecture
 
-Kick off `./install.sh` to pull packages and seed the database, then the app is up. The FastAPI codebase (72 files) is self-contained — no external services needed to evaluate it. Top-level layout: `pantrykeep/`, `static/`, `templates/`, `tests/`. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
+Kick off `./install.sh` to pull packages and seed the database, then the app is up. The FastAPI codebase (60 files) is self-contained — no external services needed to evaluate it. Top-level layout: `pantrykeep/`, `static/`, `templates/`, `tests/`. See [`INSTALL.md`](INSTALL.md) for complete setup instructions.
 
 ## Features
 
